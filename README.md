@@ -28,7 +28,7 @@ Skills learning / improvement :
 2) connect to https://localhost in any browser
 3) try our game
 
-***Down dockers***
+***Turn sown dockers***
 ```bash
    docker compose down
 ```
