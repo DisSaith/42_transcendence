@@ -2,15 +2,38 @@ name: dessin_rapide
 
 services:
 
+  modesecurity:
+    container_name: modesecurity
+    build: ./src/modesecurity
+    ports:
+        - "80:8080"
+        - "443:8443"
+    networks:
+        - edge_net
+    depends_on:
+        nginx:
+          condition: service_started
+    restart: always
+    environment:
+        BACKEND: http://nginx:8080
+        SERVER_NAME: localhost
+        SSL_CERT_FILE: /etc/nginx/conf/dessin_rapide.crt
+        SSL_CERT_KEY_FILE: /etc/nginx/conf/dessin_rapide.key
+        BLOCKING_PARANOIA: "2"
+        NGINX_ALWAYS_TLS_REDIRECT: "on"
+        SERVER_TOKENS: "off"
+        SSL_REDIRECT_PORT: "443"
+
+
+
   nginx:
     container_name: nginx
     build: ./src/nginx
     volumes:
-      - frontend_data:/dist:ro
+        - frontend_data:/dist:ro
     networks:
+        - edge_net
         - api_net
-    ports:
-        - "80:8080"
     depends_on:
         frontend:
           condition: service_completed_successfully
@@ -52,6 +75,8 @@ networks:
   db_net:
       driver: bridge
   api_net:
+      driver: bridge
+  edge_net:
       driver: bridge
 
 volumes:
