@@ -7,7 +7,7 @@ _(piscine of september's 2025 - 42 PARIS)_
 
 
 <ins>starting date</ins> : 13/11/2026  
-<ins>last update</ins> : 13/11/2026  
+<ins>last update</ins> : 30/11/2026  
 
 ## Mandatory
 .   
@@ -21,12 +21,17 @@ Skills learning / improvement :
 
 ## Instructions  
 ***Usage***  
-1) .
-2) :
+1) launch dockers
 ```bash
-   .
+   docker compose up -d --build
 ``` 
+2) connect to https://localhost into any browser
+3) try our game
 
+Down dockers :
+```bash
+   docker compose down
+```
 
 ## Ressources
 Convolutionnal Neural Network: Fidle tutorial from the CNRS :
