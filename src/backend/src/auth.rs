@@ -1,4 +1,4 @@
-use argon2::{password_hash::PasswordHasher, Argon2};
+use argon2::{password_hash::{phc::PasswordHash, PasswordHasher, PasswordVerifier}, Argon2};
 use axum::{extract::State, http::StatusCode, Json};
 use serde::{Deserialize, Serialize};
 use validator::{Validate, ValidationError};
@@ -28,6 +28,12 @@ fn validate_username(username: &str) -> Result<(), ValidationError>
         }
     }
     Ok(())
+}
+
+#[derive(Deserialize)]
+pub struct LoginRequest {
+    pub login: String,
+    pub password: String,
 }
 
 #[derive(Serialize)]
@@ -95,13 +101,46 @@ pub async fn register(
     Ok((StatusCode::CREATED, Json(new_user)))
 }
 
+pub async fn login(
+    State(state) : State<AppState>, Json(request) : Json<LoginRequest>)
+    -> Result<StatusCode, (StatusCode, Json<ErrorResponse>)> 
+{
+    let users = state
+        .users
+        .read()
+        .map_err(|_| { (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse { error: String::from("Erreur interne du serveur") })
+                )})?;
+
+    for user in users.iter() 
+    {
+        if user.username == request.login || user.email == request.login
+        {
+            if let Ok(parsed_hash) = PasswordHash::new(&user.password_hash) 
+            {
+                if Argon2::default()
+                    .verify_password(request.password.as_bytes(), &parsed_hash)
+                    .is_ok()
+                {
+                    return Ok(StatusCode::OK);
+                }
+            }
+        }
+    }
+    Err ( 
+        (StatusCode::BAD_REQUEST,
+        Json(ErrorResponse { error: String::from("Identifiants incorrects")})))
+}
+
 pub async fn list_users(
     State(state): State<AppState>,
 ) -> Result<Json<Vec<User>>, StatusCode> {
     let users = state
         .users
         .read()
-        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?; 
+        // si read renvoit une erreur elle est transformée par .map_err en StatusCode
 
     Ok(Json(users.clone()))
 }

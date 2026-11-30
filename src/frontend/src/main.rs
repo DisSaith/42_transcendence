@@ -3,9 +3,10 @@ use leptos::prelude::*;
 use leptos_router::components::{Route, Router, Routes, A};
 use leptos_router::path;
 
-mod register;
+mod auth;
 
-use crate::register::RegisterPage;
+use crate::auth::RegisterPage;
+use crate::auth::LoginPage;
 
 async fn fetch_backend_status() -> String
 {
@@ -43,6 +44,7 @@ fn HomePage() -> impl IntoView
             <p class="qd-subtitle">"ft_transcendence de nofelten & acohaut"</p>
 
             <A href="/register" attr:class="qd-btn">"Créer son compte"</A>
+            <A href="/login" attr:class="qd-btn">"Se connecter"</A>
 
             <hr class="qd-divider" />
 
@@ -61,6 +63,7 @@ fn App() -> impl IntoView {
             <nav class="qd-nav">
                 <A href="/">"Accueil"</A>
                 <A href="/register">"Inscription"</A>
+                <A href="/login">"Connexion"</A>
             </nav>
             
             // Différentes pages & URL
@@ -68,6 +71,7 @@ fn App() -> impl IntoView {
                 <Routes fallback=|| view! { <div class="qd-card"><h2 class="qd-title">"404 — Page introuvable"</h2></div> }>
                     <Route path=path!("/") view=HomePage />
                     <Route path=path!("/register") view=RegisterPage />
+                    <Route path=path!("/login") view=LoginPage />
                 </Routes>
             </main>
         </Router>
