@@ -10,7 +10,7 @@ _(piscine of september's 2025 - 42 PARIS)_
 <ins>last update</ins> : 30/11/2026  
 
 ## Mandatory
-.   
+Ft_transcendence is a group project of 4-5 people to create a web application as our choice. We need to work together and organise teamwork to build the project following different specifications.
 
 ## Description  
 .
@@ -25,16 +25,17 @@ Skills learning / improvement :
 ```bash
    docker compose up -d --build
 ``` 
-2) connect to https://localhost into any browser
+2) connect to https://localhost in any browser
 3) try our game
 
-Down dockers :
+***Down dockers***
 ```bash
    docker compose down
 ```
 
 ## Ressources
-Convolutionnal Neural Network: Fidle tutorial from the CNRS :
-https://youtube.com/playlist?list=PLlI0-qAzf2SY1RLVeGykYTbTp42rVtJF7&si=LU0T-thwLDAuMtOb
-
-<ins>...</ins> : (link)
+<ins>Convolutionnal Neural Network: Fidle tutorial from the CNRS</ins> :
+https://youtube.com/playlist?list=PLlI0-qAzf2SY1RLVeGykYTbTp42rVtJF7&si=LU0T-thwLDAuMtOb   
+<ins>Rust documentation</ins> : https://doc.rust-lang.org/stable/book/index.html   
+<ins>Youtube tutorial web application full-stack Rust</ins> : https://www.youtube.com/watch?v=iPNEhKMIqNg&t=4s    
+<ins>HTML elements</ins> : https://www.ionos.fr/digitalguide/sites-internet/developpement-web/balises-htlm/     
