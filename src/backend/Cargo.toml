@@ -6,7 +6,10 @@ edition = "2024"
 [dependencies]
 argon2 = "0.6.0"
 axum = "0.8.9"
+axum-extra = { version = "0.12.6", features = ["cookie"] }
+jsonwebtoken = "9"
 serde = { version = "1.0.229", features = ["derive"] }
+sqlx = { version = "0.9.1", features = ["runtime-tokio",  "tls-rustls", "postgres", "macros"] }
 tokio = { version = "1.54.1", features = ["full"] }
 url = "2.5.8"
 validator = { version = "0.21.0", features = ["derive"] }

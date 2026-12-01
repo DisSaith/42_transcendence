@@ -25,10 +25,14 @@ Skills learning / improvement :
 ```bash
    docker compose up -d --build
 ``` 
-2) connect to https://localhost in any browser
-3) try our game
+2) check dockers  
+```bash
+   docker ps
+``` 
+3) connect to https://localhost in any browser
+4) try our game
 
-***Down dockers***
+***Turn down dockers***
 ```bash
    docker compose down
 ```

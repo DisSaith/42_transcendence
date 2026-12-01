@@ -2,51 +2,54 @@ use argon2::{password_hash::{phc::PasswordHash, PasswordHasher, PasswordVerifier
 use axum::{extract::State, http::StatusCode, Json};
 use serde::{Deserialize, Serialize};
 use validator::{Validate, ValidationError};
+use sqlx::PgPool;
 
-use crate::appstate::{AppState, User};
+use crate::User;
 
 // Données attendues dans le corps JSON de la requête POST
 #[derive(Deserialize, Validate)]
-pub struct RegisterRequest {
-    #[validate(length(min = 3, max = 20, message = "Le pseudo doit faire entre 3 et 20 caractères"), 
-                custom(function = "validate_username"))]
+pub struct RegisterRequest
+{
+    #[validate(
+        length(min = 3, max = 20, message = "Pseudo : entre 3 et 20 caractères"), 
+        custom(function = "validate_username"))]
     pub username: String,
     #[validate(email(message = "Format d'email invalide"))]
     pub email: String,
-    #[validate(length(min = 8, message = "Le mot de passe doit faire au moins 8 caractères"))]
+    #[validate(length(min = 8, message = "Mot de passe : au moins 8 caractères"))]
     pub password: String,
 }
 
 //Custom check for username
 fn validate_username(username: &str) -> Result<(), ValidationError>
 {
-    for i in username.chars()
+    if username.contains(' ')
     {
-        if i == ' '
-        {
-            return Err(ValidationError::new("Le pseudo ne doit pas contenir d'espace."));
-        }
+        return Err(ValidationError::new("Le pseudo ne doit pas contenir d'espace."));
     }
     Ok(())
 }
 
 #[derive(Deserialize)]
-pub struct LoginRequest {
+pub struct LoginRequest
+{
     pub login: String,
     pub password: String,
 }
 
 #[derive(Serialize)]
-pub struct ErrorResponse {
+pub struct ErrorResponse
+{
     pub error: String,
 }
 
 pub async fn register(
-    State(state): State<AppState>,
-    Json(payload): Json<RegisterRequest>,
-) -> Result<(StatusCode, Json<User>), (StatusCode, Json<ErrorResponse>)> {
+    State(pool): State<PgPool>,
+    Json(request): Json<RegisterRequest>) 
+    -> Result<(StatusCode, Json<User>), (StatusCode, Json<ErrorResponse>)>
+{
     // 1. Validation des champs (exigence obligatoire du sujet)
-    if let Err(validation_errors) = payload.validate() {
+    if let Err(validation_errors) = request.validate() {
         return Err((
             StatusCode::BAD_REQUEST,
             Json(ErrorResponse {
@@ -57,7 +60,7 @@ pub async fn register(
 
     // 2. Hachage et salage du mot de passe avec Argon2
     let password_hash = Argon2::default()
-        .hash_password(payload.password.as_bytes())
+        .hash_password(request.password.as_bytes())
         .map_err(|_| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
@@ -68,8 +71,50 @@ pub async fn register(
         })?
         .to_string();
 
-    // 3. Verrouillage en écriture de la mémoire partagée
-    let mut users = state.users.write().map_err(|_| {
+    // 3. Insertion en base et récupération de l'utilisateur créé via RETURNING
+    let result = sqlx::query_as::<_, User>(
+        "INSERT INTO users (username, email, password_hash)
+         VALUES ($1, $2, $3)
+         RETURNING id, username, email, password_hash")
+    .bind(&request.username)
+    .bind(&request.email)
+    .bind(&password_hash)
+    .fetch_one(&pool)
+    .await;
+
+    // 4. Gestion de la réponse et des erreurs SQL (ex: doublon email/username)
+    match result 
+    {
+        Ok(new_user) => Ok((StatusCode::CREATED, Json(new_user))),
+        Err(sqlx::Error::Database(db_err)) if db_err.code().as_deref() == Some("23505") => 
+        {
+            Err((
+                StatusCode::CONFLICT,
+                Json(ErrorResponse {
+                    error: String::from("Cet email ou ce pseudo est déjà utilisé"),}),
+               ))
+        }
+        Err(_) => Err((
+                        StatusCode::INTERNAL_SERVER_ERROR,
+                        Json(ErrorResponse {
+                            error: String::from("Erreur interne du serveur")}))),
+    }
+}
+
+pub async fn login(
+    State(pool): State<PgPool>,
+    Json(request) : Json<LoginRequest>)
+    -> Result<StatusCode, (StatusCode, Json<ErrorResponse>)> 
+{
+    // Recherche de l'utilisateur par username OU par email
+    let user = sqlx::query_as::<_, User>(
+        "SELECT id, username, email, password_hash
+         FROM users
+         WHERE username = $1 OR email = $1")
+    .bind(&request.login)
+    .fetch_optional(&pool)
+    .await
+    .map_err(|_| {
         (
             StatusCode::INTERNAL_SERVER_ERROR,
             Json(ErrorResponse {
@@ -78,69 +123,31 @@ pub async fn register(
         )
     })?;
 
-    // Vérifier si l'email est déjà utilisé
-    if users.iter().any(|u| u.email == payload.email) {
-        return Err((
-            StatusCode::CONFLICT,
-            Json(ErrorResponse {
-                error: String::from("Cet email est déjà utilisé"),
-            }),
-        ));
-    }
-
-    let new_user = User {
-        id: users.len() + 1,
-        username: payload.username,
-        email: payload.email,
-        password_hash,
-    };
-
-    users.push(new_user.clone());
-
-    // Renvoie le code HTTP 201 Created et le profil JSON (sans password_hash)
-    Ok((StatusCode::CREATED, Json(new_user)))
-}
-
-pub async fn login(
-    State(state) : State<AppState>, Json(request) : Json<LoginRequest>)
-    -> Result<StatusCode, (StatusCode, Json<ErrorResponse>)> 
-{
-    let users = state
-        .users
-        .read()
-        .map_err(|_| { (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse { error: String::from("Erreur interne du serveur") })
-                )})?;
-
-    for user in users.iter() 
+    // Vérification du mot de passe si l'utilisateur existe
+    if let Some(user) = user 
     {
-        if user.username == request.login || user.email == request.login
+        if let Ok(parsed_hash) = PasswordHash::new(&user.password_hash)
         {
-            if let Ok(parsed_hash) = PasswordHash::new(&user.password_hash) 
+            if Argon2::default()
+                .verify_password(request.password.as_bytes(), &parsed_hash)
+                .is_ok()
             {
-                if Argon2::default()
-                    .verify_password(request.password.as_bytes(), &parsed_hash)
-                    .is_ok()
-                {
-                    return Ok(StatusCode::OK);
-                }
+                // Si Ok : renvoi que tout est bon au frontend
+                return Ok(StatusCode::OK);
             }
         }
     }
-    Err ( 
-        (StatusCode::BAD_REQUEST,
-        Json(ErrorResponse { error: String::from("Identifiants incorrects")})))
+
+    // Sinon : renvoi une erreur au frontend
+    Err(( StatusCode::BAD_REQUEST, Json(ErrorResponse { 
+            error: String::from("Identifiants incorrects") })))
 }
 
-pub async fn list_users(
-    State(state): State<AppState>,
-) -> Result<Json<Vec<User>>, StatusCode> {
-    let users = state
-        .users
-        .read()
-        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?; 
-        // si read renvoit une erreur elle est transformée par .map_err en StatusCode
-
-    Ok(Json(users.clone()))
+pub async fn list_users(State(pool): State<PgPool>) 
+                 -> Result<Json<Vec<User>>, StatusCode>
+{
+    sqlx::query_as::<_, User>("SELECT id, username, email, password_hash FROM users")
+        .fetch_all(&pool).await
+        .map(Json)
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)
 }
