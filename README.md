@@ -38,8 +38,9 @@ Skills learning / improvement :
 ```
 
 ## Ressources
-<ins>Convolutionnal Neural Network: Fidle tutorial from the CNRS</ins> :
+<ins>Convolutionnal Neural Network</ins> (Fidle tutorial from the CNRS) :
 https://youtube.com/playlist?list=PLlI0-qAzf2SY1RLVeGykYTbTp42rVtJF7&si=LU0T-thwLDAuMtOb   
 <ins>Rust documentation</ins> : https://doc.rust-lang.org/stable/book/index.html   
-<ins>Youtube tutorial web application full-stack Rust</ins> : https://www.youtube.com/watch?v=iPNEhKMIqNg&t=4s    
+<ins>Web application full-stack Rust</ins> (Youtube tutorial) : https://www.youtube.com/watch?v=iPNEhKMIqNg&t=4s    
 <ins>HTML elements</ins> : https://www.ionos.fr/digitalguide/sites-internet/developpement-web/balises-htlm/     
+<ins>SQLX tutorial</ins> (to connect backend to postgresql) : https://clickhouse.com/docs/products/managed-postgres/guides/rust
