@@ -30,16 +30,24 @@ Skills learning / improvement :
    docker ps
 ``` 
 3) connect to https://localhost in any browser
-4) try our game
+4) register your account
+5) try our game
 
-***Turn down dockers***
+***Verifications***
+1) turn down dockers
 ```bash
    docker compose down
 ```
+2) verify our database has well stocked users' registrations
+```bash
+docker exec -it postgresql psql -U admin -d dessin_rapide -c "SELECT id, username, email FROM users;"
+```
+3) rerun dockers and log in to our web application
 
 ## Ressources
-<ins>Convolutionnal Neural Network: Fidle tutorial from the CNRS</ins> :
+<ins>Convolutionnal Neural Network</ins> (Fidle tutorial from the CNRS) :
 https://youtube.com/playlist?list=PLlI0-qAzf2SY1RLVeGykYTbTp42rVtJF7&si=LU0T-thwLDAuMtOb   
 <ins>Rust documentation</ins> : https://doc.rust-lang.org/stable/book/index.html   
-<ins>Youtube tutorial web application full-stack Rust</ins> : https://www.youtube.com/watch?v=iPNEhKMIqNg&t=4s    
+<ins>Web application full-stack Rust</ins> (Youtube tutorial) : https://www.youtube.com/watch?v=iPNEhKMIqNg&t=4s    
 <ins>HTML elements</ins> : https://www.ionos.fr/digitalguide/sites-internet/developpement-web/balises-htlm/     
+<ins>SQLX tutorial</ins> (to connect backend to postgresql) : https://clickhouse.com/docs/products/managed-postgres/guides/rust
