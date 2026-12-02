@@ -4,7 +4,7 @@ services:
 
   modesecurity:
     container_name: modesecurity
-    build: ./src/modesecurity
+    build: ./modesecurity
     ports:
         - "80:8080"
         - "443:8443"
@@ -28,7 +28,7 @@ services:
 
   nginx:
     container_name: nginx
-    build: ./src/nginx
+    build: ./nginx
     volumes:
         - frontend_data:/dist:ro
     networks:
@@ -43,7 +43,7 @@ services:
 
   frontend:
     container_name: frontend
-    build: ./src/frontend
+    build: ./frontend
     volumes:
         - frontend_data:/dist
     network_mode: none
@@ -51,7 +51,7 @@ services:
 
   backend:
     container_name: backend
-    build: ./src/backend
+    build: ./backend
     env_file: .env
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgresql:5432/${POSTGRES_DB}
@@ -65,7 +65,7 @@ services:
       
   postgresql:
     container_name: postgresql
-    build: ./src/postgresql
+    build: ./postgresql
     volumes:
         - postgresql_data:/var/lib/postgresql/data
     networks:
