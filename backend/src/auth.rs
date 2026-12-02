@@ -1,8 +1,10 @@
 use argon2::{password_hash::{phc::PasswordHash, PasswordHasher, PasswordVerifier}, Argon2};
 use axum::{extract::State, http::StatusCode, Json};
+use axum_extra::extract::cookie::{Cookie, CookieJar, SameSite};
 use serde::{Deserialize, Serialize};
 use validator::{Validate, ValidationError};
 use sqlx::PgPool;
+use uuid::Uuid;
 
 use crate::User;
 
@@ -103,8 +105,9 @@ pub async fn register(
 
 pub async fn login(
     State(pool): State<PgPool>,
+    jar: CookieJar,
     Json(request) : Json<LoginRequest>)
-    -> Result<StatusCode, (StatusCode, Json<ErrorResponse>)> 
+    -> Result<(CookieJar, StatusCode), (StatusCode, Json<ErrorResponse>)> 
 {
     // Recherche de l'utilisateur par username OU par email
     let user = sqlx::query_as::<_, User>(
@@ -132,8 +135,33 @@ pub async fn login(
                 .verify_password(request.password.as_bytes(), &parsed_hash)
                 .is_ok()
             {
-                // Si Ok : renvoi que tout est bon au frontend
-                return Ok(StatusCode::OK);
+                // génération d'un token aléatoire
+                let session_token = Uuid::new_v4().to_string();
+
+                // ajout de cette session à la database
+                sqlx::query("INSERT INTO sessions (token, user_id) VALUES ($1, $2)")
+                    .bind(&session_token)
+                    .bind(user.id)
+                    .execute(&pool)
+                    .await
+                    .map_err(|_| {
+                        (
+                            StatusCode::INTERNAL_SERVER_ERROR,
+                            Json(ErrorResponse {
+                            error: String::from("Impossible de créer la session"),
+                            }),
+                        )
+                    })?;
+
+                // création du cookie lié au token puis renvoyé dans la CookieJar du nav
+                // Cookie (id=valeur)
+                let cookie = Cookie::build(("session_id", session_token))
+                                    .path("/")
+                                    .http_only(true)
+                                    .same_site(SameSite::Lax);
+                
+                // Si Ok : renvoi que tout est bon au frontend + cookie
+                return Ok((jar.add(cookie), StatusCode::OK));
             }
         }
     }
