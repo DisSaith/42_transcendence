@@ -108,7 +108,7 @@ pub fn LoginPage() -> impl IntoView
                     <input
                         class="qd-input"
                         type="password"
-                        placeholder="8 caractères minimum"
+                        placeholder="********"
                         prop:value=password
                         on:input=move |ev| set_password.set(event_target_value(&ev))
                     />

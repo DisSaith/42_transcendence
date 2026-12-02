@@ -5,7 +5,7 @@ use std::env;
 
 mod auth;
 
-// User struct (for each user registered on the application)
+// User struct (stocked in our data base)
 #[derive(Clone, Serialize, FromRow)]
 pub struct User
 {
