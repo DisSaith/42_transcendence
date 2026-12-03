@@ -154,7 +154,8 @@ pub async fn login(
                     })?;
 
                 // création du cookie lié au token puis renvoyé dans la CookieJar du nav
-                // Cookie (id=valeur)
+                // Cookie (clé=valeur)
+                // /!\ un cookie doit toujours être "session_id"=.. pour le navig
                 let cookie = Cookie::build(("session_id", session_token))
                                     .path("/")
                                     .http_only(true)
@@ -169,6 +170,31 @@ pub async fn login(
     // Sinon : renvoi une erreur au frontend
     Err(( StatusCode::BAD_REQUEST, Json(ErrorResponse { 
             error: String::from("Identifiants incorrects") })))
+}
+
+pub async fn check_login(
+    State(pool) : State<PgPool>,
+    jar : CookieJar)
+    -> Result<(StatusCode, Json<User>), StatusCode> 
+{
+    // Verifie si un cookie existe pour l'utilisateur (s'il est log in)
+    // ok_or() transforme un None en Err()
+    let cookie = jar.get("session_id").ok_or(StatusCode::UNAUTHORIZED)?;
+
+    let user = sqlx::query_as::<_, User>("SELECT u.id, u.username, u.email, u.password_hash
+                                        FROM users u
+                                        INNER JOIN sessions s ON s.user_id = u.id
+                                        WHERE s.token = $1 AND s.expires_at > NOW()")
+                    .bind(&cookie.value())
+                    .fetch_optional(&pool)
+                    .await
+                    .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    match user 
+    {
+        Some(user) => return Ok((StatusCode::OK, Json(user))),
+        None => Err(StatusCode::UNAUTHORIZED),
+    }
+
 }
 
 pub async fn list_users(State(pool): State<PgPool>) 

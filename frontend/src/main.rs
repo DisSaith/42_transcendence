@@ -18,6 +18,16 @@ async fn fetch_backend_status() -> String
     }
 }
 
+async fn check_login_user() -> String
+{
+    match Request::get("/api/users").send().await
+    {
+        Ok(resp) if resp.ok() => format!("user logged [{}]", resp.status()),
+        Ok(resp) => format!("user not connected [{}]", resp.status()),
+        Err(err) => format!("Erreur with cookie handling [{}]", err)
+    }
+}
+
 #[component]
 fn BackendStatus() -> impl IntoView 
 {
@@ -26,6 +36,23 @@ fn BackendStatus() -> impl IntoView
     view!{
         <p> "Backend : "
         { move || match backend_status.get() 
+            {
+                None => "en attente..".to_string(),
+                Some(status) => status,
+            }
+        }
+        </p>
+    }
+}
+
+#[component]
+fn LoginStatus() -> impl IntoView 
+{
+    let login_status = LocalResource::new(move || check_login_user());
+
+    view!{
+        <p> "User login status : "
+        { move || match login_status.get() 
             {
                 None => "en attente..".to_string(),
                 Some(status) => status,
@@ -49,7 +76,8 @@ fn HomePage() -> impl IntoView
             <hr class="qd-divider" />
 
             <div class="qd-status-badge">
-            <BackendStatus />  // component dyw
+            <BackendStatus />  // component DYW
+            <LoginStatus /> // test cookie avec backend
             </div>
         </div>
     }

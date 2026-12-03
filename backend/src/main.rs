@@ -32,7 +32,7 @@ async fn main()
                         .route("/", get(homepage))
                         .route("/api/health", get(health_check))
                         .route("/api/register", post(auth::register))
-                        .route("/api/users", get(auth::list_users))
+                        .route("/api/users", get(auth::check_login))
                         .route("/api/login", post(auth::login))
                         .with_state(pool);
 
