@@ -1,14 +1,16 @@
-use axum::{routing::{get, post}, Router};
-use sqlx::{ postgres::PgPoolOptions, FromRow };
+use axum::{
+    Router,
+    routing::{get, post},
+};
 use serde::Serialize;
+use sqlx::{FromRow, postgres::PgPoolOptions};
 use std::env;
 
 mod auth;
 
 // User struct (stocked in our data base)
 #[derive(Clone, Serialize, FromRow)]
-pub struct User
-{
+pub struct User {
     pub id: i32,
     pub username: String,
     pub email: String,
@@ -17,42 +19,38 @@ pub struct User
 }
 
 #[tokio::main]
-async fn main() 
-{
-    let db_url = env::var("DATABASE_URL")
-                        .expect("DATABASE_URL must be set");
+async fn main() {
+    let db_url = env::var("DATABASE_URL").expect("DATABASE_URL must be set");
     let pool = PgPoolOptions::new()
-                                .connect(&db_url)
-                                .await
-                                .expect("Failed to connect to DB");
+        .connect(&db_url)
+        .await
+        .expect("Failed to connect to DB");
     sqlx::migrate!().run(&pool).await.expect("Migration failed");
 
     // Routing
     let app = Router::new()
-                        .route("/", get(homepage))
-                        .route("/api/health", get(health_check))
-                        .route("/api/register", post(auth::register))
-                        .route("/api/users", get(auth::check_login))
-                        .route("/api/login", post(auth::login))
-                        .with_state(pool);
+        .route("/", get(homepage))
+        .route("/api/health", get(health_check))
+        .route("/api/register", post(auth::register))
+        .route("/api/users", get(auth::list_users))
+        .route("/api/login", post(auth::login))
+        .route("/api/logout", get(auth::logout))
+        .route("/api/me", get(auth::me))
+        .with_state(pool);
 
     // run our app with hyper, listening globally on port 3000
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000")
-                                .await
-                                .expect("failed to bind on port 3000"); //remplace .unwrap()
+        .await
+        .expect("failed to bind on port 3000"); //better than .unwrap()
     println!("\nServer running on http://localhost:3000");
-    
-    axum::serve(listener, app)
-            .await
-            .expect("server error");
+
+    axum::serve(listener, app).await.expect("server error");
 }
 
-async fn homepage() -> &'static str
-{
+async fn homepage() -> &'static str {
     "DessinRapide"
 }
 
-async fn health_check() -> &'static str
-{
+async fn health_check() -> &'static str {
     "Backend opérationnel !"
 }
