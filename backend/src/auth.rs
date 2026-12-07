@@ -234,4 +234,4 @@ pub async fn list_users(State(pool): State<PgPool>) -> Result<Json<Vec<User>>, S
         .await
         .map(Json)
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)
-NOW}
+}
