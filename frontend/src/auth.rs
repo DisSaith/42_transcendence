@@ -4,6 +4,8 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 use serde::{Deserialize, Serialize};
 
+use crate::UserState;
+
 // Structure send to Backend for registration
 #[derive(Serialize)]
 struct RegisterRequest {
@@ -37,6 +39,7 @@ pub fn LoginPage() -> impl IntoView {
     let (login, set_login) = signal(String::new());
     let (password, set_password) = signal(String::new());
     let (feedback, set_feedback) = signal(String::new());
+    let user = use_context::<UserState>().expect("UserState not shared yet");
 
     // used by a button
     let reset = move |_| {
@@ -64,6 +67,7 @@ pub fn LoginPage() -> impl IntoView {
             match request.send().await {
                 Ok(resp) if resp.status() == 200 => {
                     set_feedback.set(format!("Vous êtes connecté !"));
+                    user.set_connected.set(true);
                 }
                 Ok(resp) => {
                     if let Ok(err_resp) = resp.json::<ErrorResponse>().await {
