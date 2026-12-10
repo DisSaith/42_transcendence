@@ -1,4 +1,4 @@
-FROM rust:1 AS builder
+FROM docker.io/library/rust:1 AS builder
 RUN rustup target add wasm32-unknown-unknown
 ARG TRUNK_VERSION=0.21.14
 ARG TARGETARCH

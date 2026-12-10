@@ -13,7 +13,7 @@ _(piscine of september's 2025 - 42 PARIS)_
 Ft_transcendence is a group project (4 to 5 members) about creating a web application of our choice. We need to define our project idea, establish clear roles and organise our teamwork to build the project following different specifications.
 
 ## Description  
-   The project we chose is called **Dessin Rapide**. It is based on the **Quick, Draw!** online browser game developed by the Google Creative Lab and Data Arts Team and published by Google LLC. The goal is to make an AI model guess a word by drawing a picture. The dataset used to train their model is open-source so we chose to base our project on it.
+   The project we chose is called **Dessin Rapide**. It is based on the [Quick, Draw!](https://quickdraw.withgoogle.com/) online browser game developed by the Google Creative Lab and Data Arts Team and published by Google LLC. The goal is to make an AI model guess a word by drawing a picture. The dataset used to train their model is open-source so we chose to base our project on it.
 
 ### Modules
 For this project, we chose to do these modules from the subject :
