@@ -109,7 +109,7 @@ pub async fn login(
     State(pool): State<PgPool>,
     jar: CookieJar,
     Json(request): Json<LoginRequest>,
-) -> Result<(CookieJar, StatusCode), (StatusCode, Json<ErrorResponse>)> {
+) -> Result<(CookieJar, Json<User>), (StatusCode, Json<ErrorResponse>)> {
     // User search by username OR by email
     let user = sqlx::query_as::<_, User>(
         "SELECT id, username, email, password_hash
@@ -165,7 +165,7 @@ pub async fn login(
                     .same_site(SameSite::Lax);
 
                 // If OK: feedback that everything is good at the frontend + cookie
-                return Ok((jar.add(cookie), StatusCode::OK));
+                return Ok((jar.add(cookie), Json(user)));
             }
         }
     }

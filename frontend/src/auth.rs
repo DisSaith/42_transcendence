@@ -5,6 +5,8 @@ use leptos::task::spawn_local;
 use serde::{Deserialize, Serialize};
 
 use crate::UserState;
+use crate::Username;
+use crate::User;
 
 // Structure send to Backend for registration
 #[derive(Serialize)]
@@ -21,14 +23,6 @@ struct LoginRequest {
     password: String,
 }
 
-// Structure received if successful during registration
-#[derive(Deserialize, Clone, Debug)]
-struct UserResponse {
-    id: usize,
-    username: String,
-    email: String,
-}
-
 // Error message if failed during registration or login
 #[derive(Deserialize)]
 struct ErrorResponse {
@@ -39,7 +33,8 @@ pub fn LoginPage() -> impl IntoView {
     let (login, set_login) = signal(String::new());
     let (password, set_password) = signal(String::new());
     let (feedback, set_feedback) = signal(String::new());
-    let user = use_context::<UserState>().expect("UserState not shared yet");
+    let username = use_context::<Username>().expect("Username not shared yet");
+    let user_state = use_context::<UserState>().expect("UserState not shared yet");
 
     // used by a button
     let reset = move |_| {
@@ -65,9 +60,12 @@ pub fn LoginPage() -> impl IntoView {
                 }
             };
             match request.send().await {
-                Ok(resp) if resp.status() == 200 => {
+                Ok(resp) if resp.ok() => {
                     set_feedback.set(format!("Vous êtes connecté !"));
-                    user.set_connected.set(true);
+                    user_state.set_connected.set(true);
+                    if let Ok(user) = resp.json::<User>().await {
+                        username.set_username.set(user.username);
+                    }
                 }
                 Ok(resp) => {
                     if let Ok(err_resp) = resp.json::<ErrorResponse>().await {
@@ -159,7 +157,7 @@ pub fn RegisterPage() -> impl IntoView {
             };
             match request.send().await {
                 Ok(resp) if resp.status() == 201 => {
-                    if let Ok(user) = resp.json::<UserResponse>().await {
+                    if let Ok(user) = resp.json::<User>().await {
                         set_feedback.set(format!(
                             "Compte créé ! ID #{} - {} ({})",
                             user.id, user.username, user.email

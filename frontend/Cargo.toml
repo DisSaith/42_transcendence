@@ -5,6 +5,7 @@ edition = "2024"
 
 [dependencies]
 console_error_panic_hook = "0.1.7"
+futures = "0.3.34"
 gloo-net = { version = "0.8.0", features = ["http", "websocket"] }
 leptos = { version = "0.8.23", features = ["csr"] }
 leptos_router = "0.8.17"

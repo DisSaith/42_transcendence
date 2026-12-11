@@ -3,6 +3,7 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 use leptos_router::components::{A, Route, Router, Routes};
 use leptos_router::path;
+use serde::Deserialize;
 
 mod auth;
 mod game;
@@ -11,11 +12,26 @@ use crate::auth::LoginPage;
 use crate::auth::RegisterPage;
 use crate::game::GamePage;
 
-// Struct share will all components
+// Struct UserState shared with all components
 #[derive(Clone, Copy)]
 struct UserState {
     connected: ReadSignal<bool>,
     set_connected: WriteSignal<bool>,
+}
+
+// Struct Username shared with all components
+#[derive(Clone, Copy)]
+struct Username {
+    username: ReadSignal<String>,
+    set_username: WriteSignal<String>,
+}
+
+// Struct received from backend (/register, /me)
+#[derive(Deserialize, Clone, Debug)]
+struct User {
+    id: usize,
+    username: String,
+    email: String,
 }
 
 async fn fetch_backend_status() -> String {
@@ -23,14 +39,6 @@ async fn fetch_backend_status() -> String {
         Ok(resp) if resp.ok() => format!("Connecté [{}]", resp.status()),
         Ok(resp) => format!("Déconnecté [{}]", resp.status()),
         Err(err) => format!("Erreur depuis \"/api/health\" [{}]", err),
-    }
-}
-
-async fn is_connected() -> bool {
-    match Request::get("/api/me").send().await {
-        Ok(resp) if resp.ok() => true,
-        Ok(_) => false,
-        Err(_) => false,
     }
 }
 
@@ -102,16 +110,18 @@ fn HomePage() -> impl IntoView {
 // Navigation bar displayed on all pages
 #[component]
 fn NavigationBarre() -> impl IntoView {
-    let user = use_context::<UserState>().expect("UserState not shared yet");
+    let user_state = use_context::<UserState>().expect("UserState not shared yet");
+    let username = use_context::<Username>().expect("UserState not shared yet");
     let logout = move |_| {
         spawn_local(async move {
             let _ = Request::get("/api/logout").send().await;
-            user.set_connected.set(false);
+            user_state.set_connected.set(false);
         });
     };
+
     view! {
         <nav class="qd-nav">
-            <Show when=move || user.connected.get()
+            <Show when=move || user_state.connected.get()
             fallback= move || view!{
                 <A href="/">"Accueil"</A>
                 <A href="/register">"Inscription"</A>
@@ -131,15 +141,28 @@ fn NavigationBarre() -> impl IntoView {
 #[component]
 fn App() -> impl IntoView {
     let (connected, set_connected) = signal(false);
+    let (username, set_username) = signal(String::new());
+    
+    // Shared these variables throughout all the applications
     provide_context(UserState {
         connected,
         set_connected,
     });
+    provide_context(Username {
+        username,
+        set_username,
+    });
+
     // Check the cookie of the user (if he's already log in or not)
     Effect::new(move |_| {
         spawn_local(async move {
             match Request::get("/api/me").send().await {
-                Ok(resp) if resp.ok() => set_connected.set(true),
+                Ok(resp) if resp.ok() => {
+                    set_connected.set(true);
+                    if let Ok(user) = resp.json::<User>().await {
+                        set_username.set(user.username);
+                    }
+                }
                 Ok(_) => set_connected.set(false),
                 Err(_) => set_connected.set(false),
             }
