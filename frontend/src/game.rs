@@ -98,7 +98,6 @@ pub fn DrawingCanvas() -> impl IntoView {
                 on:pointermove=on_move
                 on:pointerup=stop
                 on:pointerleave=stop
-                on:keypress=
             />
             <div class="qd-actions">
                 <button type="button" class="qd-btn qd-btn-secondary" on:click=clear>
