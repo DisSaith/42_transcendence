@@ -2,10 +2,10 @@ use gloo_net::http::Request;
 use leptos::ev::SubmitEvent;
 use leptos::prelude::*;
 use leptos::task::spawn_local;
-use serde::{Deserialize, Serialize};
 use leptos::{html, prelude::*};
+use serde::{Deserialize, Serialize};
 use wasm_bindgen::{JsCast, JsValue};
-use web_sys::{CanvasRenderingContext2d, HtmlCanvasElement, PointerEvent, ImageData};
+use web_sys::{CanvasRenderingContext2d, HtmlCanvasElement, ImageData, PointerEvent};
 
 #[component]
 pub fn GamePage() -> impl IntoView {
@@ -19,7 +19,6 @@ pub fn GamePage() -> impl IntoView {
 
 #[component]
 pub fn DrawingCanvas() -> impl IntoView {
-    
     //Creation of the Canvas
     //using html's Canvas and storing it in a Leptos NodeRef
     let canvas_ref = NodeRef::<html::Canvas>::new();
@@ -37,7 +36,7 @@ pub fn DrawingCanvas() -> impl IntoView {
     let ctx = move || -> Option<CanvasRenderingContext2d> {
         //get the Canvas element
         let canvas: HtmlCanvasElement = canvas_ref.get()?;
-        
+
         //ask the browser for a 2D context.
         //Type: Result<Option<js_sys::Object>, JsValue>
         match canvas.get_context("2d") {
@@ -66,7 +65,9 @@ pub fn DrawingCanvas() -> impl IntoView {
     };
 
     let on_move = move |ev: PointerEvent| {
-        if !drawing.get_untracked() { return; }
+        if !drawing.get_untracked() {
+            return;
+        }
         if let Some(ctx) = ctx() {
             ctx.line_to(ev.offset_x() as f64, ev.offset_y() as f64);
             ctx.stroke();
