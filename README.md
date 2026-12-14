@@ -45,7 +45,7 @@ For this project, we chose to do these modules from the subject :
 ```bash
    docker ps
 ``` 
-3) connect to https://localhost in any browser
+3) connect to https://localhost:8443 in any browser
 4) register your account
 5) try our game
 
