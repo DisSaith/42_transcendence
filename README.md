@@ -7,7 +7,7 @@ _(piscine of september's 2025 - 42 PARIS)_
 
 
 <ins>starting date</ins> : 13/11/2026  
-<ins>last update</ins> : 30/11/2026  
+<ins>last update</ins> : 14/12/2026  
 
 ## Mandatory
 Ft_transcendence is a group project (4 to 5 members) about creating a web application of our choice. We need to define our project idea, establish clear roles and organise our teamwork to build the project following different specifications.
