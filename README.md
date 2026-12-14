@@ -7,33 +7,33 @@ _(piscine of september's 2025 - 42 PARIS)_
 
 
 <ins>starting date</ins> : 13/11/2026  
-<ins>last update</ins> : 30/11/2026  
+<ins>last update</ins> : 14/12/2026  
 
 ## Mandatory
 Ft_transcendence is a group project (4 to 5 members) about creating a web application of our choice. We need to define our project idea, establish clear roles and organise our teamwork to build the project following different specifications.
 
 ## Description  
-   The project we chose is called **Dessin Rapide**. It is based on the **Quick, Draw!** online browser game developed by the Google Creative Lab and Data Arts Team and published by Google LLC. The goal is to make an AI model guess a word by drawing a picture. The dataset used to train their model is open-source so we chose to base our project on it.
+   The project we chose is called **Dessin Rapide**. It is based on the [Quick, Draw!](https://quickdraw.withgoogle.com/) online browser game developed by the Google Creative Lab and Data Arts Team and published by Google LLC. The goal is to make an AI model guess a word by drawing a picture. The dataset used to train their model is open-source so we chose to base our project on it.
 
 ### Modules
 For this project, we chose to do these modules from the subject :
-Web
-    • Major: deux frameworks front et back
-    • Major: Implement real-time features using WebSockets or similar technology.
-User Management
-    • Major: Standard user management and authentication.
-    • Minor: Game statistics and match history 
-    • Minor: User activity analytics and insights dashboard
-Artificial Intelligence
-    • Minor: Image recognition and tagging system.
-Cybersecurity
-    • Major: Implement WAF
-Gaming and user experience
-    • Major: Implement a complete web-based game where users can play against each other
-    • Major: Remote players — Enable two players on separate computers to play the same game in real-time
-    • Major: Multiplayer game (more than two players)
-    • Minor: A gamification system to reward users for their actions
-    • Minor: Implement spectator mode for games.
+- Web
+    - Major: deux frameworks front et back
+    - Major: Implement real-time features using WebSockets or similar technology.
+- User Management
+    - Major: Standard user management and authentication.
+    - Minor: Game statistics and match history 
+    - Minor: User activity analytics and insights dashboard
+- Artificial Intelligence
+    - Minor: Image recognition and tagging system.
+- Cybersecurity
+    - Major: Implement WAF
+- Gaming and user experience
+    - Major: Implement a complete web-based game where users can play against each other
+    - Major: Remote players — Enable two players on separate computers to play the same game in real-time
+    - Major: Multiplayer game (more than two players)
+    - Minor: A gamification system to reward users for their actions
+    - Minor: Implement spectator mode for games.
 
 ## Instructions  
 ***Usage***  
@@ -45,7 +45,7 @@ Gaming and user experience
 ```bash
    docker ps
 ``` 
-3) connect to https://localhost in any browser
+3) connect to https://localhost:8443 in any browser
 4) register your account
 5) try our game
 
