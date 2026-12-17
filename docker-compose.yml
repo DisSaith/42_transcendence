@@ -2,88 +2,152 @@ name: dessin_rapide
 
 services:
 
-  modesecurity:
-    container_name: modesecurity
-    build: ./modesecurity
-    ports:
-        - "80:8080"
-        - "443:8443"
+  vault:
+    container_name: vault
+    build: ./vault
+    volumes:
+      - vault_data:/vault/data
     networks:
-        - edge_net
-    depends_on:
-        nginx:
-          condition: service_started
-    restart: always
+      - vault_net
     environment:
-        BACKEND: http://nginx:8080
-        SERVER_NAME: localhost
-        SSL_CERT_FILE: /etc/nginx/conf/dessin_rapide.crt
-        SSL_CERT_KEY_FILE: /etc/nginx/conf/dessin_rapide.key
-        BLOCKING_PARANOIA: "2"
-        NGINX_ALWAYS_TLS_REDIRECT: "on"
-        SERVER_TOKENS: "off"
-        SSL_REDIRECT_PORT: "443"
-
-
-
-  nginx:
-    container_name: nginx
-    build: ./nginx
-    volumes:
-        - frontend_data:/dist:ro
-    networks:
-        - edge_net
-        - api_net
-    depends_on:
-        frontend:
-          condition: service_completed_successfully
-        backend:
-          condition: service_started
+      VAULT_ADDR: http://127.0.0.1:8200
+    healthcheck:
+      test: ["CMD", "vault", "status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
     restart: always
 
-  frontend:
-    container_name: frontend
-    build: ./frontend
+
+  vault-init:
+    container_name: vault-init
+    build: ./vault
+    entrypoint: ["/bin/sh", "/init.sh"]
+    env_file: .env
+    environment:
+      VAULT_ADDR: http://vault:8200
     volumes:
-        - frontend_data:/dist
-    network_mode: none
-    restart: "no"
+      - ./vault/tool/init.sh:/init.sh:ro
+      - vault_keys:/keys
+      - vault_creds:/creds
+      - pg_creds:/pg-creds
+    networks:
+      - vault_net
+    depends_on:
+      vault:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "test", "-f", "/creds/ready"]
+      interval: 5s
+      retries: 30
+      start_period: 30s
+    restart: always
+
+
+  postgresql:
+    container_name: postgresql
+    build: ./postgresql
+    env_file: .env
+    environment:
+      POSTGRES_PASSWORD_FILE: /pg-creds/password
+    volumes:
+      - postgresql_data:/var/lib/postgresql/data
+      - pg_creds:/pg-creds:ro
+    networks:
+      - db_net
+    depends_on:
+      vault-init:
+        condition: service_healthy
+    restart: always
+
 
   backend:
     container_name: backend
     build: ./backend
     env_file: .env
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgresql:5432/${POSTGRES_DB}
-    networks:
-        - db_net
-        - api_net
-    depends_on: 
-        postgresql:
-            condition: service_healthy
-    restart: always
-      
-  postgresql:
-    container_name: postgresql
-    build: ./postgresql
+      VAULT_ADDR: http://vault:8200
+      DB_HOST: postgresql
+      DB_PORT: "5432"
     volumes:
-        - postgresql_data:/var/lib/postgresql/data
+      - vault_creds:/vault-creds:ro
     networks:
-        - db_net
+      - db_net
+      - api_net
+      - vault_net
+    depends_on:
+      postgresql:
+        condition: service_healthy
+      vault-init:
+        condition: service_healthy
     restart: always
-    env_file: .env
+
+
+  frontend:
+    container_name: frontend
+    build: ./frontend
+    volumes:
+      - frontend_data:/dist
+    network_mode: none
+    restart: "no"
+
+
+  nginx:
+    container_name: nginx
+    build: ./nginx
+    volumes:
+      - frontend_data:/dist:ro
+    networks:
+      - edge_net
+      - api_net
+    depends_on:
+      frontend:
+        condition: service_completed_successfully
+      backend:
+        condition: service_started
+    restart: always
+
+
+  modesecurity:
+    container_name: modesecurity
+    build: ./modesecurity
+    ports:
+      - "80:8080"
+      - "443:8443"
+    networks:
+      - edge_net
+    depends_on:
+      nginx:
+        condition: service_started
+    environment:
+      BACKEND: http://nginx:8080
+      SERVER_NAME: localhost
+      SSL_CERT_FILE: /etc/nginx/conf/dessin_rapide.crt
+      SSL_CERT_KEY_FILE: /etc/nginx/conf/dessin_rapide.key
+      BLOCKING_PARANOIA: "2"
+      NGINX_ALWAYS_TLS_REDIRECT: "on"
+      SERVER_TOKENS: "off"
+      SSL_REDIRECT_PORT: "443"
+    restart: always
+
 
 networks:
 
+  vault_net:
+    driver: bridge
   db_net:
-      driver: bridge
+    driver: bridge
   api_net:
-      driver: bridge
+    driver: bridge
   edge_net:
-      driver: bridge
+    driver: bridge
+
 
 volumes:
 
+  vault_data:
+  vault_keys:
+  vault_creds:
+  pg_creds:
   frontend_data:
-
   postgresql_data:
