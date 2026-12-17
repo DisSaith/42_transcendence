@@ -8,7 +8,6 @@ DB_PORT="${DB_PORT:-5432}"
 ROLE_ID="$(cat /vault-creds/role_id)"
 SECRET_ID="$(cat /vault-creds/secret_id)"
 
-# Login AppRole (réessaie tant que Vault ne répond pas)
 until TOKEN="$(printf '{"role_id":"%s","secret_id":"%s"}' "$ROLE_ID" "$SECRET_ID" \
     | curl -sf -X POST -d @- "$VAULT_ADDR/v1/auth/approle/login" \
     | jq -er '.auth.client_token')"; do
@@ -16,7 +15,6 @@ until TOKEN="$(printf '{"role_id":"%s","secret_id":"%s"}' "$ROLE_ID" "$SECRET_ID
   sleep 2
 done
 
-# Lecture du secret PostgreSQL (KV v2 : les champs sont sous .data.data)
 SECRET="$(curl -sf -H "X-Vault-Token: $TOKEN" \
     "$VAULT_ADDR/v1/secret/data/dessin_rapide/postgres")"
 
