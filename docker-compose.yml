@@ -58,6 +58,12 @@ services:
     depends_on:
       vault-init:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      start_period: 10s
+      retries: 10
     restart: always
 
 
@@ -87,10 +93,10 @@ services:
     container_name: frontend
     build: ./frontend
     volumes:
-      - frontend_data:/dist
+        - frontend_data:/dist
     network_mode: none
     restart: "no"
-
+    
 
   nginx:
     container_name: nginx
@@ -112,23 +118,23 @@ services:
     container_name: modesecurity
     build: ./modesecurity
     ports:
-      - "80:8080"
-      - "443:8443"
+        - "8080:8080"
+        - "8443:8443"
     networks:
-      - edge_net
+        - edge_net
     depends_on:
-      nginx:
-        condition: service_started
-    environment:
-      BACKEND: http://nginx:8080
-      SERVER_NAME: localhost
-      SSL_CERT_FILE: /etc/nginx/conf/dessin_rapide.crt
-      SSL_CERT_KEY_FILE: /etc/nginx/conf/dessin_rapide.key
-      BLOCKING_PARANOIA: "2"
-      NGINX_ALWAYS_TLS_REDIRECT: "on"
-      SERVER_TOKENS: "off"
-      SSL_REDIRECT_PORT: "443"
+        nginx:
+          condition: service_started
     restart: always
+    environment:
+        BACKEND: http://nginx:8080
+        SERVER_NAME: localhost
+        SSL_CERT_FILE: /etc/nginx/conf/dessin_rapide.crt
+        SSL_CERT_KEY_FILE: /etc/nginx/conf/dessin_rapide.key
+        BLOCKING_PARANOIA: "2"
+        NGINX_ALWAYS_TLS_REDIRECT: "on"
+        SERVER_TOKENS: "off"
+        SSL_REDIRECT_PORT: "8443"
 
 
 networks:
@@ -151,3 +157,4 @@ volumes:
   pg_creds:
   frontend_data:
   postgresql_data:
+

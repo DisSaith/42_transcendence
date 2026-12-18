@@ -1,4 +1,4 @@
-FROM rust:1 AS builder
+FROM docker.io/library/rust:1 AS builder
 WORKDIR /app
 COPY Cargo.toml Cargo.lock ./
 RUN mkdir src && echo "fn main(){}" > src/main.rs && cargo build --release
@@ -17,4 +17,3 @@ RUN chmod +x /entrypoint.sh
 EXPOSE 3000
 ENTRYPOINT ["/entrypoint.sh"]
 CMD ["backend"]
-
