@@ -107,8 +107,6 @@ services:
       - edge_net
       - api_net
     depends_on:
-      frontend:
-        condition: service_completed_successfully
       backend:
         condition: service_started
     restart: always
