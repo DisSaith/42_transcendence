@@ -11,6 +11,7 @@ mod game;
 use crate::auth::LoginPage;
 use crate::auth::RegisterPage;
 use crate::game::GamePage;
+use crate::game::RoomPage;
 
 // Struct UserState shared with all components
 #[derive(Clone, Copy)]
@@ -85,23 +86,24 @@ fn LoginStatus() -> impl IntoView {
 #[component]
 fn HomePage() -> impl IntoView {
     let user = use_context::<UserState>().expect("UserState not shared yet");
+
     view! {
         <div class="qd-card">
             <h1 class="qd-title">"DessinRapide"</h1>
-            <p class="qd-subtitle">"ft_transcendence de nofelten & acohaut"</p>
+            <p class="qd-subtitle">"ft_transcendence de nofelten, ccauderl, jmetayer, opapouts & acohaut"</p>
 
             <Show when=move || user.connected.get()
-            fallback=move || view!{
-            <A href="/register" attr:class="qd-btn">"Créer son compte"</A>
-            <A href="/login" attr:class="qd-btn">"Se connecter"</A>
+                fallback=move || view! {
+                    <A href="/register" attr:class="qd-btn">"Créer son compte"</A>
+                    <A href="/login" attr:class="qd-btn">"Se connecter"</A>
             }>
-            <A href="/game" attr:class="qd-btn">"Commencer une partie"</A>
+                <A href="/game" attr:class="qd-btn">"Jouer"</A>
             </Show>
 
             <hr class="qd-divider" />
             <div class="qd-status-badge">
-            <BackendStatus />  // component DYW
-            <LoginStatus /> // show if user is connected (cookie)
+                <BackendStatus />  // component DYW
+                <LoginStatus /> // show if user is connected (cookie)
             </div>
         </div>
     }
@@ -111,7 +113,6 @@ fn HomePage() -> impl IntoView {
 #[component]
 fn NavigationBarre() -> impl IntoView {
     let user_state = use_context::<UserState>().expect("UserState not shared yet");
-    let username = use_context::<Username>().expect("UserState not shared yet");
     let logout = move |_| {
         spawn_local(async move {
             let _ = Request::get("/api/logout").send().await;
@@ -142,7 +143,7 @@ fn NavigationBarre() -> impl IntoView {
 fn App() -> impl IntoView {
     let (connected, set_connected) = signal(false);
     let (username, set_username) = signal(String::new());
-    
+
     // Shared these variables throughout all the applications
     provide_context(UserState {
         connected,
@@ -179,6 +180,7 @@ fn App() -> impl IntoView {
                     <Route path=path!("/") view=HomePage />
                     <Route path=path!("/register") view=RegisterPage />
                     <Route path=path!("/login") view=LoginPage />
+                    <Route path=path!("/game/:room_id") view=RoomPage />
                     <Route path=path!("/game") view=GamePage />
                 </Routes>
             </main>

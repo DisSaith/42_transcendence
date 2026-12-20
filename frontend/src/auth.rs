@@ -4,9 +4,9 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 use serde::{Deserialize, Serialize};
 
+use crate::User;
 use crate::UserState;
 use crate::Username;
-use crate::User;
 
 // Structure send to Backend for registration
 #[derive(Serialize)]
@@ -51,6 +51,8 @@ pub fn LoginPage() -> impl IntoView {
             password: password.get(),
         };
 
+        let navigate = leptos_router::hooks::use_navigate();
+
         spawn_local(async move {
             let request = match Request::post("/api/login").json(&login) {
                 Ok(req) => req,
@@ -66,6 +68,7 @@ pub fn LoginPage() -> impl IntoView {
                     if let Ok(user) = resp.json::<User>().await {
                         username.set_username.set(user.username);
                     }
+                    navigate("/", Default::default());
                 }
                 Ok(resp) => {
                     if let Ok(err_resp) = resp.json::<ErrorResponse>().await {

@@ -153,8 +153,8 @@ pub async fn login(
                         )
                     })?;
 
-                /* 
-                 * creation of the cookie linked to the token 
+                /*
+                 * creation of the cookie linked to the token
                  * and then returned in the CookieJar of the browser
                  * Cookie (clé=valeur)
                  * /!\ A cookie must always be "session_id"=.. for the browser
@@ -182,8 +182,7 @@ pub async fn login(
 pub async fn logout(
     State(pool): State<PgPool>,
     jar: CookieJar,
-)   -> Result<(CookieJar, StatusCode), StatusCode>
-{
+) -> Result<(CookieJar, StatusCode), StatusCode> {
     let cookie = jar.get("session_id").ok_or(StatusCode::UNAUTHORIZED)?;
 
     sqlx::query("DELETE FROM sessions WHERE token = $1")
@@ -191,13 +190,13 @@ pub async fn logout(
         .execute(&pool)
         .await
         .map_err(|_| StatusCode::UNAUTHORIZED)?;
-        
+
     Ok((jar.remove(Cookie::from("session_id")), StatusCode::OK))
 }
 
 /*
  * Function that checks cookies (from the CookieJar) with those from the database
- * then return the user's struct (he's connected)
+ * then return the user's struct (if he's connected)
  * otherwise send StatusCode::UNAUTHORIZED (if he's not connected yet)
  */
 pub async fn me(
@@ -220,9 +219,9 @@ pub async fn me(
     .fetch_optional(&pool)
     .await
     .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
-    
+
     match user {
-        Some(user) => return Ok((StatusCode::OK, Json(user))),
+        Some(user) => Ok((StatusCode::OK, Json(user))),
         None => Err(StatusCode::UNAUTHORIZED),
     }
 }
