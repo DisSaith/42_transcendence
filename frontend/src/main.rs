@@ -5,10 +5,19 @@ use leptos_router::components::{A, Route, Router, Routes};
 use leptos_router::path;
 
 mod auth;
+<<<<<<< Updated upstream
+=======
+mod room;
+>>>>>>> Stashed changes
 mod game;
 
 use crate::auth::LoginPage;
 use crate::auth::RegisterPage;
+<<<<<<< Updated upstream
+=======
+use crate::room::WaitingPage;
+use crate::room::RoomPage;
+>>>>>>> Stashed changes
 use crate::game::GamePage;
 
 // Struct share will all components
@@ -156,7 +165,13 @@ fn App() -> impl IntoView {
                     <Route path=path!("/") view=HomePage />
                     <Route path=path!("/register") view=RegisterPage />
                     <Route path=path!("/login") view=LoginPage />
+<<<<<<< Updated upstream
                     <Route path=path!("/game") view=GamePage />
+=======
+                    <Route path=path!("/game/:room_id") view=RoomPage />
+                    <Route path=path!("/game/:room_id/draw") view=GamePage />
+                    <Route path=path!("/game") view=WaitingPage />
+>>>>>>> Stashed changes
                 </Routes>
             </main>
         </Router>
