@@ -125,7 +125,7 @@ pub fn RoomPage() -> impl IntoView {
 
     // Fetch param 'room_id' of the URL /game/{room_id}
     let room_id = params.read_untracked().get("room_id").unwrap_or_default();
-    let ws_url = format!("wss://localhost/ws/{}", room_id);
+    let ws_url = format!("wss://localhost:8443/ws/{}", room_id);
 
     // Connected by WebSocket for persistent connection with backend
     let ws = WebSocket::open(&ws_url).unwrap();

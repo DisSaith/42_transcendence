@@ -7,36 +7,36 @@ BLUE   := \033[34m
 CYAN   := \033[36m
 
 all:
-	@echo "\n$(BOLD)$(YELLOW)Launching dockers ...$(RESET)\n"
+	@printf "\n$(BOLD)$(YELLOW)Launching dockers ...$(RESET)\n\n"
 	docker compose up -d --build
-	@echo "\n$(BOLD)$(GREEN)Ft_transcendence is ready !$(RESET)"
-	@echo "$(BOLD)Connect you into any browser at $(CYAN)https://localhost\n$(RESET)"
+	@printf "\n$(BOLD)$(GREEN)Ft_transcendence is ready !$(RESET)\n"
+	@printf "$(BOLD)Connect you into any browser at $(CYAN)https://localhost\n\n$(RESET)"
 
 down:
-	@echo "\n$(BOLD)$(YELLOW)Stopping containers ...$(RESET)\n"
+	@printf "\n$(BOLD)$(YELLOW)Stopping containers ...$(RESET)\n\n"
 	docker compose down
-	@echo "\n$(BOLD)$(GREEN)Every container is down!\n$(RESET)"
+	@printf "\n$(BOLD)$(GREEN)Every container is down!\n\n$(RESET)"
 
 backend:
-	@echo "\n$(BOLD)$(YELLOW)Make re backend container ...$(RESET)\n"
+	@printf "\n$(BOLD)$(YELLOW)Make re backend container ...$(RESET)\n\n"
 	docker compose up -d --build --no-deps backend
-	@echo "\n$(BOLD)$(GREEN)The backend is ready !$(RESET)"
-	@echo "$(BOLD)You can connect to any browser at $(CYAN)https://localhost\n$(RESET)"
+	@printf "\n$(BOLD)$(GREEN)The backend is ready !$(RESET)\n"
+	@printf "$(BOLD)You can connect to any browser at $(CYAN)https://localhost\n\n$(RESET)"
 
 frontend:
-	@echo "\n$(BOLD)$(YELLOW)Make re frontend container ...$(RESET)\n"
+	@printf "\n$(BOLD)$(YELLOW)Make re frontend container ...$(RESET)\n\n"
 	docker compose up -d --build --no-deps frontend
-	@echo "\n$(BOLD)$(GREEN)The frontend is ready !$(RESET)"
-	@echo "$(BOLD)You can connect to any browser at $(CYAN)https://localhost\n$(RESET)"
+	@printf "\n$(BOLD)$(GREEN)The frontend is ready !$(RESET)\n"
+	@printf "$(BOLD)You can connect to any browser at $(CYAN)https://localhost\n\n$(RESET)"
 
 clean:
-	@echo "\n$(BOLD)$(YELLOW)Stopping and deleting containers, network and volumes ...$(RESET)\n"
+	@printf "\n$(BOLD)$(YELLOW)Stopping and deleting containers, network and volumes ...$(RESET)\\nn"
 	docker compose down -v
 
 fclean: clean
-	@echo "\n$(BOLD)$(YELLOW)Full clean of containers ...$(RESET)\n"
+	@printf "\n$(BOLD)$(YELLOW)Full clean of containers ...$(RESET)\n"
 	docker system prune -af
-	@echo "\n$(BOLD)$(GREEN)Everything has been clean!\n$(RESET)"
+	@printf "\n$(BOLD)$(GREEN)Everything has been clean!\n\n$(RESET)"
 
 re: fclean all
 
