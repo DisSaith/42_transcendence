@@ -6,12 +6,12 @@ use leptos_router::path;
 use serde::Deserialize;
 
 mod auth;
-mod game;
+mod room;
 
 use crate::auth::LoginPage;
 use crate::auth::RegisterPage;
-use crate::game::GamePage;
-use crate::game::RoomPage;
+use crate::room::WaitingPage;
+use crate::room::RoomPage;
 
 // Struct UserState shared with all components
 #[derive(Clone, Copy)]
@@ -181,7 +181,7 @@ fn App() -> impl IntoView {
                     <Route path=path!("/register") view=RegisterPage />
                     <Route path=path!("/login") view=LoginPage />
                     <Route path=path!("/game/:room_id") view=RoomPage />
-                    <Route path=path!("/game") view=GamePage />
+                    <Route path=path!("/game") view=WaitingPage />
                 </Routes>
             </main>
         </Router>

@@ -73,7 +73,7 @@ pub fn DisplayRooms() -> impl IntoView {
     }
 }
 
-pub fn GamePage() -> impl IntoView {
+pub fn WaitingPage() -> impl IntoView {
     let user_state = use_context::<UserState>().expect("UserState not shared yet");
     let navigate = use_navigate();
     let (join_code, set_join_code) = signal(String::new());
