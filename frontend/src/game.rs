@@ -1,21 +1,6 @@
-use gloo_net::http::Request;
-use leptos::ev::SubmitEvent;
-use leptos::prelude::*;
-use leptos::task::spawn_local;
 use leptos::{html, prelude::*};
-use serde::{Deserialize, Serialize};
-use wasm_bindgen::{JsCast, JsValue};
-use web_sys::{CanvasRenderingContext2d, HtmlCanvasElement, ImageData, PointerEvent};
-
-#[component]
-pub fn GamePage() -> impl IntoView {
-    view! {
-        <div class="qd-card-wide">
-            <h1 class="qd-title">"Game"</h1>
-            <DrawingCanvas />
-        </div>
-    }
-}
+use wasm_bindgen::JsCast;
+use web_sys::{CanvasRenderingContext2d, HtmlCanvasElement, PointerEvent};
 
 #[component]
 pub fn DrawingCanvas() -> impl IntoView {

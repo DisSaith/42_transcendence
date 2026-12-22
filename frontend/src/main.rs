@@ -13,7 +13,6 @@ use crate::auth::LoginPage;
 use crate::auth::RegisterPage;
 use crate::room::WaitingPage;
 use crate::room::RoomPage;
-use crate::game::GamePage;
 
 // Struct UserState shared with all components
 #[derive(Clone, Copy)]
@@ -115,12 +114,20 @@ fn HomePage() -> impl IntoView {
 #[component]
 fn NavigationBar() -> impl IntoView {
     let user_state = use_context::<UserState>().expect("UserState not shared yet");
+    let navigate = leptos_router::hooks::use_navigate();
     let logout = move |_| {
         spawn_local(async move {
             let _ = Request::get("/api/logout").send().await;
             user_state.set_connected.set(false);
         });
     };
+
+    // If the user disconnects, he's redirected into HomePage
+    Effect::new(move |_| {
+        if user_state.connected.read() == false {
+            navigate("/", Default::default());
+        }
+    });
 
     view! {
         <nav class="qd-nav">
