@@ -9,6 +9,7 @@ use serde::Deserialize;
 
 use crate::UserState;
 use crate::Username;
+use crate::game::DrawingCanvas;
 
 #[derive(Deserialize, Clone)]
 pub struct RoomInfo {
@@ -113,6 +114,7 @@ pub fn WaitingPage() -> impl IntoView {
 pub fn RoomPage() -> impl IntoView {
     let (message, set_message) = signal(String::new());
     let (response, set_response) = signal(String::new());
+    let (show_canvas, set_show_canvas) = signal(false);
     let user_state = use_context::<UserState>().expect("UserState not shared yet");
     let user = use_context::<Username>().expect("Username not shared yet");
     let navigate = use_navigate();
@@ -166,7 +168,7 @@ pub fn RoomPage() -> impl IntoView {
     };
 
     view! {
-        <div>
+        <div class="qd-card-wide">
             <h1 class="qd-title"> "Game" </h1>
             <p class="qd-subtitle"> "joueur connecté: " {user.username} </p>
             <br />
@@ -180,6 +182,16 @@ pub fn RoomPage() -> impl IntoView {
                 "Envoyer"
             </button>
             <p> "Réponse : " {response} </p>
+            <button
+                type="button"
+                class="qd-btn qd-btn-secondary"
+                on:click=move |_| set_show_canvas.update(|s| *s = !*s)
+            >
+                {move || if show_canvas.get() { "Masquer le dessin" } else { "Afficher le dessin" }}
+            </button>
+            <div style:display=move || if show_canvas.get() { "block" } else { "none" }>
+                <DrawingCanvas />
+            </div>
         </div>
     }
 }

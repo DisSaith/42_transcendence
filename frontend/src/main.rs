@@ -7,11 +7,13 @@ use serde::Deserialize;
 
 mod auth;
 mod room;
+mod game;
 
 use crate::auth::LoginPage;
 use crate::auth::RegisterPage;
 use crate::room::WaitingPage;
 use crate::room::RoomPage;
+use crate::game::GamePage;
 
 // Struct UserState shared with all components
 #[derive(Clone, Copy)]
@@ -111,7 +113,7 @@ fn HomePage() -> impl IntoView {
 
 // Navigation bar displayed on all pages
 #[component]
-fn NavigationBarre() -> impl IntoView {
+fn NavigationBar() -> impl IntoView {
     let user_state = use_context::<UserState>().expect("UserState not shared yet");
     let logout = move |_| {
         spawn_local(async move {
@@ -172,7 +174,7 @@ fn App() -> impl IntoView {
 
     view! {
         <Router>
-            <NavigationBarre />
+            <NavigationBar />
 
             // All routes (URL)
             <main class="qd-container">
