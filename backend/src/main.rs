@@ -1,12 +1,25 @@
 use axum::{
     Router,
+    extract::FromRef,
     routing::{get, post},
 };
 use serde::Serialize;
-use sqlx::{FromRow, postgres::PgPoolOptions};
-use std::env;
+use sqlx::{FromRow, PgPool, postgres::PgPoolOptions};
+use std::{collections::HashMap, env, sync::Arc};
+use tokio::sync::RwLock;
 
 mod auth;
+mod game;
+
+use game::Rooms;
+
+// Struct shared in all routes (backend)
+// State needs Clone, FromRef is necessary for automatic extraction
+#[derive(Clone, FromRef)]
+pub struct AppState {
+    pub pool: PgPool,
+    pub rooms: Rooms,
+}
 
 // User struct (stocked in our data base)
 #[derive(Clone, Serialize, FromRow)]
@@ -27,6 +40,10 @@ async fn main() {
         .expect("Failed to connect to DB");
     sqlx::migrate!().run(&pool).await.expect("Migration failed");
 
+    let rooms: Rooms = Arc::new(RwLock::new(HashMap::new()));
+
+    let appstate = AppState { pool, rooms };
+
     // Routing
     let app = Router::new()
         .route("/", get(homepage))
@@ -36,7 +53,10 @@ async fn main() {
         .route("/api/login", post(auth::login))
         .route("/api/logout", get(auth::logout))
         .route("/api/me", get(auth::me))
-        .with_state(pool);
+        .route("/api/rooms", get(game::list_rooms).post(game::create_room))
+        .route("/api/rooms/{room_id}", get(game::check_room))
+        .route("/ws/{room_id}", get(game::ws_handler))
+        .with_state(appstate);
 
     // run our app with hyper, listening globally on port 3000
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000")

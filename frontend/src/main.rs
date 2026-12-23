@@ -3,28 +3,37 @@ use leptos::prelude::*;
 use leptos::task::spawn_local;
 use leptos_router::components::{A, Route, Router, Routes};
 use leptos_router::path;
+use serde::Deserialize;
 
 mod auth;
-<<<<<<< Updated upstream
-=======
 mod room;
->>>>>>> Stashed changes
 mod game;
 
 use crate::auth::LoginPage;
 use crate::auth::RegisterPage;
-<<<<<<< Updated upstream
-=======
 use crate::room::WaitingPage;
 use crate::room::RoomPage;
->>>>>>> Stashed changes
-use crate::game::GamePage;
 
-// Struct share will all components
+// Struct UserState shared with all components
 #[derive(Clone, Copy)]
 struct UserState {
     connected: ReadSignal<bool>,
     set_connected: WriteSignal<bool>,
+}
+
+// Struct Username shared with all components
+#[derive(Clone, Copy)]
+struct Username {
+    username: ReadSignal<String>,
+    set_username: WriteSignal<String>,
+}
+
+// Struct received from backend (/register, /me)
+#[derive(Deserialize, Clone, Debug)]
+struct User {
+    id: usize,
+    username: String,
+    email: String,
 }
 
 async fn fetch_backend_status() -> String {
@@ -32,14 +41,6 @@ async fn fetch_backend_status() -> String {
         Ok(resp) if resp.ok() => format!("Connecté [{}]", resp.status()),
         Ok(resp) => format!("Déconnecté [{}]", resp.status()),
         Err(err) => format!("Erreur depuis \"/api/health\" [{}]", err),
-    }
-}
-
-async fn is_connected() -> bool {
-    match Request::get("/api/me").send().await {
-        Ok(resp) if resp.ok() => true,
-        Ok(_) => false,
-        Err(_) => false,
     }
 }
 
@@ -86,23 +87,24 @@ fn LoginStatus() -> impl IntoView {
 #[component]
 fn HomePage() -> impl IntoView {
     let user = use_context::<UserState>().expect("UserState not shared yet");
+
     view! {
         <div class="qd-card">
             <h1 class="qd-title">"DessinRapide"</h1>
-            <p class="qd-subtitle">"ft_transcendence de nofelten & acohaut"</p>
+            <p class="qd-subtitle">"ft_transcendence de nofelten, ccauderl, jmetayer, opapouts & acohaut"</p>
 
             <Show when=move || user.connected.get()
-            fallback=move || view!{
-            <A href="/register" attr:class="qd-btn">"Créer son compte"</A>
-            <A href="/login" attr:class="qd-btn">"Se connecter"</A>
+                fallback=move || view! {
+                    <A href="/register" attr:class="qd-btn">"Créer son compte"</A>
+                    <A href="/login" attr:class="qd-btn">"Se connecter"</A>
             }>
-            <A href="/game" attr:class="qd-btn">"Commencer une partie"</A>
+                <A href="/game" attr:class="qd-btn">"Jouer"</A>
             </Show>
 
             <hr class="qd-divider" />
             <div class="qd-status-badge">
-            <BackendStatus />  // component DYW
-            <LoginStatus /> // show if user is connected (cookie)
+                <BackendStatus />  // component DYW
+                <LoginStatus /> // show if user is connected (cookie)
             </div>
         </div>
     }
@@ -110,17 +112,26 @@ fn HomePage() -> impl IntoView {
 
 // Navigation bar displayed on all pages
 #[component]
-fn NavigationBarre() -> impl IntoView {
-    let user = use_context::<UserState>().expect("UserState not shared yet");
+fn NavigationBar() -> impl IntoView {
+    let user_state = use_context::<UserState>().expect("UserState not shared yet");
+    let navigate = leptos_router::hooks::use_navigate();
     let logout = move |_| {
         spawn_local(async move {
             let _ = Request::get("/api/logout").send().await;
-            user.set_connected.set(false);
+            user_state.set_connected.set(false);
         });
     };
+
+    // If the user disconnects, he's redirected into HomePage
+    Effect::new(move |_| {
+        if user_state.connected.read() == false {
+            navigate("/", Default::default());
+        }
+    });
+
     view! {
         <nav class="qd-nav">
-            <Show when=move || user.connected.get()
+            <Show when=move || user_state.connected.get()
             fallback= move || view!{
                 <A href="/">"Accueil"</A>
                 <A href="/register">"Inscription"</A>
@@ -140,15 +151,28 @@ fn NavigationBarre() -> impl IntoView {
 #[component]
 fn App() -> impl IntoView {
     let (connected, set_connected) = signal(false);
+    let (username, set_username) = signal(String::new());
+
+    // Shared these variables throughout all the applications
     provide_context(UserState {
         connected,
         set_connected,
     });
+    provide_context(Username {
+        username,
+        set_username,
+    });
+
     // Check the cookie of the user (if he's already log in or not)
     Effect::new(move |_| {
         spawn_local(async move {
             match Request::get("/api/me").send().await {
-                Ok(resp) if resp.ok() => set_connected.set(true),
+                Ok(resp) if resp.ok() => {
+                    set_connected.set(true);
+                    if let Ok(user) = resp.json::<User>().await {
+                        set_username.set(user.username);
+                    }
+                }
                 Ok(_) => set_connected.set(false),
                 Err(_) => set_connected.set(false),
             }
@@ -157,7 +181,7 @@ fn App() -> impl IntoView {
 
     view! {
         <Router>
-            <NavigationBarre />
+            <NavigationBar />
 
             // All routes (URL)
             <main class="qd-container">
@@ -165,13 +189,8 @@ fn App() -> impl IntoView {
                     <Route path=path!("/") view=HomePage />
                     <Route path=path!("/register") view=RegisterPage />
                     <Route path=path!("/login") view=LoginPage />
-<<<<<<< Updated upstream
-                    <Route path=path!("/game") view=GamePage />
-=======
                     <Route path=path!("/game/:room_id") view=RoomPage />
-                    <Route path=path!("/game/:room_id/draw") view=GamePage />
                     <Route path=path!("/game") view=WaitingPage />
->>>>>>> Stashed changes
                 </Routes>
             </main>
         </Router>

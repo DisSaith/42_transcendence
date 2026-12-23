@@ -7,9 +7,13 @@ COPY migrations ./migrations
 RUN touch src/main.rs && cargo build --release
 
 FROM debian:bookworm-slim
-RUN useradd -r -u 1001 appuser
-COPY --from=builder /app/target/release/backend /usr/local/bin/backend
-USER appuser
-EXPOSE 3000
-CMD ["backend"]
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl jq ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
 
+COPY --from=builder /app/target/release/backend /usr/local/bin/backend
+COPY tool/entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+EXPOSE 3000
+ENTRYPOINT ["/entrypoint.sh"]
+CMD ["backend"]

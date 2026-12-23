@@ -77,7 +77,6 @@ pub fn DisplayRooms() -> impl IntoView {
 pub fn WaitingPage() -> impl IntoView {
     let user_state = use_context::<UserState>().expect("UserState not shared yet");
     let navigate = use_navigate();
-    let (join_code, set_join_code) = signal(String::new());
 
     if user_state.connected.read_untracked() == false {
         navigate("/", Default::default());
@@ -168,7 +167,7 @@ pub fn RoomPage() -> impl IntoView {
     };
 
     view! {
-        <div>
+        <div class="qd-card-wide">
             <h1 class="qd-title"> "Game" </h1>
             <p class="qd-subtitle"> "joueur connecté: " {user.username} </p>
             <br />
@@ -182,15 +181,16 @@ pub fn RoomPage() -> impl IntoView {
                 "Envoyer"
             </button>
             <p> "Réponse : " {response} </p>
-            <button type="button" class="qd-btn" on:click=move |_| set_show_canvas.set(true)>
-                "Lancer la partie"
+            <button
+                type="button"
+                class="qd-btn qd-btn-secondary"
+                on:click=move |_| set_show_canvas.update(|s| *s = !*s)
+            >
+                {move || if show_canvas.get() { "Masquer le dessin" } else { "Afficher le dessin" }}
             </button>
-            <Show when=move || show_canvas.get()>
-                <div class="qd-card-wide">
-                    <h1 class="qd-title">"Game"</h1>
-                        <DrawingCanvas />
-                </div>
-            </Show>
+            <div style:display=move || if show_canvas.get() { "block" } else { "none" }>
+                <DrawingCanvas />
+            </div>
         </div>
     }
 }

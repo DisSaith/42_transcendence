@@ -7,6 +7,64 @@ use serde::{Deserialize, Serialize};
 use wasm_bindgen::{JsCast, JsValue};
 use web_sys::{CanvasRenderingContext2d, HtmlCanvasElement, ImageData, PointerEvent};
 
+//What is sent to the backend
+#[derive(Serialize)]
+struct DrawingPayload {
+    pixels: Vec<u8>,
+}
+
+
+//Pixels fainter than this are ignored when cropping (0..255)
+//Useful because we need the real strokes, not the eraser leftovers 
+const INK_THRESHOLD: u8 = 32;
+
+
+// Converts the RGBA pixels of the canvas into a centered 28x28 grayscale image.
+// Returns None if nothing is drawn.
+fn to_28x28(rgba: &[u8], width: usize) -> Option<Vec<u8>> {
+
+    //The background is transparent, so we don't need the rgb, only the alpha
+    let alpha = |i: usize| rgba[i * 4 + 3];
+
+    let (mut min_x, mut min_y, mut max_x, mut max_y) = (usize::MAX, usize::MAX, 0, 0);
+    for i in 0..rgba.len() / 4 {
+        if alpha(i) > INK_THRESHOLD {
+            let (x, y) = (i % width, i / width);
+            min_x = min_x.min(x);
+            min_y = min_y.min(y);
+            max_x = max_x.max(x);
+            max_y = max_y.max(y);
+        }
+    }
+    if min_x == usize::MAX {
+        return None;
+    }
+
+    //box with a 2 cell margin
+    let box_w = (max_x - min_x + 1) as f64;
+    let box_h = (max_y - min_y + 1) as f64;
+    let side = box_w.max(box_h) * 28 as f64 / (28 - 4) as f64;
+    let left = min_x as f64 + box_w / 2.0 - side / 2.0;
+    let top = min_y as f64 + box_h / 2.0 - side / 2.0;
+
+
+    let mut sums: Vec<u32> = vec![0; 28*28];
+
+    //Visit every pixel of the drawing, find its cell and add its opacity to that cell's total.
+    let cell = |pos: usize, start: f64| {
+        (((pos as f64 + 0.5 - start) * 28 as f64 / side) as usize).min(28 - 1)
+    };
+    for y in min_y..=max_y {
+        for x in min_x..=max_x {
+            sums[cell(y, top) * 28 + cell(x, left)] += alpha(y * width + x) as u32;
+        }
+    }
+
+    //Normalize in [0, 255]
+    let max = *sums.iter().max()?;
+    Some(sums.iter().map(|&v| (v as u64 * 255 / max as u64) as u8).collect())
+}
+
 #[component]
 pub fn GamePage() -> impl IntoView {
     view! {
@@ -88,6 +146,24 @@ pub fn DrawingCanvas() -> impl IntoView {
         }
     };
 
+    let export = move |_| {
+        let (Some(canvas), Some(ctx)) = (canvas_ref.get(), ctx()) else {
+            return;
+        };
+        let (w, h) = (canvas.width(), canvas.height());
+        let Ok(image) = ctx.get_image_data(0.0, 0.0, w as f64, h as f64) else {
+            return;
+        };
+        let Some(pixels) = to_28x28(&image.data(), w as usize) else {
+            return; // empty canvas
+        };
+
+        for row in pixels.chunks(28) {
+            let line: String = row.iter().map(|v| format!("{v:4}")).collect();
+            leptos::logging::log!("{}", line);
+        }
+    };
+
     view! {
         <div>
             <canvas
@@ -106,6 +182,9 @@ pub fn DrawingCanvas() -> impl IntoView {
                 </button>
                 <button type="button" class="qd-btn qd-btn-secondary" on:click=toggle_eraser>
                     {move || if erasing.get() { "Crayon" } else { "Gomme" }}
+                </button>
+                <button type="button" class="qd-btn" on:click=export>
+                    "Envoyer le dessin"
                 </button>
             </div>
         </div>
