@@ -18,21 +18,21 @@ Ft_transcendence is a group project (4 to 5 members) about creating a web applic
 ### Modules
 For this project, we chose to do these modules from the subject :
 - Web
-    - Major: deux frameworks front et back
+    - Major: Use a framework for both the frontend and backend.
     - Major: Implement real-time features using WebSockets or similar technology.
 - User Management
     - Major: Standard user management and authentication.
-    - Minor: Game statistics and match history 
-    - Minor: User activity analytics and insights dashboard
+    - Minor: Game statistics and match history.
+    - Minor: User activity analytics and insights dashboard.
 - Artificial Intelligence
     - Minor: Image recognition and tagging system.
 - Cybersecurity
-    - Major: Implement WAF
+    - Major: Implement WAF/ModSecurity (hardened) and HashiCorp Vault for secrets.
 - Gaming and user experience
-    - Major: Implement a complete web-based game where users can play against each other
-    - Major: Remote players — Enable two players on separate computers to play the same game in real-time
-    - Major: Multiplayer game (more than two players)
-    - Minor: A gamification system to reward users for their actions
+    - Major: Implement a complete web-based game where users can play against each other.
+    - Major: Remote players — Enable two players on separate computers to play the same game in real-time.
+    - Major: Multiplayer game (more than two players).
+    - Minor: A gamification system to reward users for their actions.
     - Minor: Implement spectator mode for games.
 
 ## Instructions  
