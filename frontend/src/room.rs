@@ -10,6 +10,8 @@ use serde::Deserialize;
 use crate::UserState;
 use crate::Username;
 use crate::game::DrawingCanvas;
+use crate::game::Timer;
+use crate::game::CurrentWord;
 
 #[derive(Deserialize, Clone)]
 pub struct RoomInfo {
@@ -189,6 +191,8 @@ pub fn RoomPage() -> impl IntoView {
                 {move || if show_canvas.get() { "Masquer le dessin" } else { "Afficher le dessin" }}
             </button>
             <div style:display=move || if show_canvas.get() { "block" } else { "none" }>
+                <Timer seconds=60 />
+                <CurrentWord />
                 <DrawingCanvas />
             </div>
         </div>

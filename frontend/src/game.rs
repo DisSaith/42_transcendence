@@ -6,6 +6,8 @@ use leptos::{html, prelude::*};
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::{JsCast, JsValue};
 use web_sys::{CanvasRenderingContext2d, HtmlCanvasElement, ImageData, PointerEvent};
+use std::time::Duration;
+use rand::seq::IndexedRandom;
 
 //What is sent to the backend
 #[derive(Serialize)]
@@ -14,10 +16,25 @@ struct DrawingPayload {
 }
 
 
+//The list of labels : the words to draw
+const WORDS: &str = include_str!("../list.txt");
+
+//Generate a random word from the list WORDS
+fn random_word() -> &'static str {
+    let words: Vec<&str> = WORDS
+        .lines()
+        .map(str::trim)
+        .filter(|w| !w.is_empty()) // skip blank lines
+        .collect();
+
+    let mut rng = rand::rng(); // rand::rngs::ThreadRng
+    words.choose(&mut rng).copied().unwrap_or("?") // None if the list is empty
+}
+
+
 //Pixels fainter than this are ignored when cropping (0..255)
 //Useful because we need the real strokes, not the eraser leftovers 
 const INK_THRESHOLD: u8 = 32;
-
 
 // Converts the RGBA pixels of the canvas into a centered 28x28 grayscale image.
 // Returns None if nothing is drawn.
@@ -65,11 +82,14 @@ fn to_28x28(rgba: &[u8], width: usize) -> Option<Vec<u8>> {
     Some(sums.iter().map(|&v| (v as u64 * 255 / max as u64) as u8).collect())
 }
 
+
+
 #[component]
 pub fn GamePage() -> impl IntoView {
     view! {
         <div class="qd-card-wide">
             <h1 class="qd-title">"Game"</h1>
+            <Timer seconds=60 />
             <DrawingCanvas />
         </div>
     }
@@ -188,5 +208,43 @@ pub fn DrawingCanvas() -> impl IntoView {
                 </button>
             </div>
         </div>
+    }
+}
+
+#[component]
+pub fn Timer(seconds: u32) -> impl IntoView {
+    let (remaining, set_remaining) = signal(seconds);
+
+    // Runs the closure once per second
+    let handle = set_interval_with_handle(
+        move || set_remaining.update(|s| *s = s.saturating_sub(1)),
+        Duration::from_secs(1),
+    )
+    .expect("could not start the timer");
+
+    // Stop the interval when time is up
+    Effect::new(move |_| {
+        if remaining.get() == 0 {
+            handle.clear();
+        }
+    });
+
+    // Stop it too if the player leaves the page
+    on_cleanup(move || handle.clear());
+
+    view! {
+        <p class="qd-subtitle">"Temps restant : " {remaining} " s"</p>
+    }
+}
+
+#[component]
+pub fn CurrentWord() -> impl IntoView {
+    let (word, set_word) = signal(random_word());
+
+    view! {
+        <p class="qd-subtitle">"Mot à dessiner : " {word}</p>
+        <button type="button" class="qd-btn" on:click=move |_| set_word.set(random_word())>
+            "Autre mot"
+        </button>
     }
 }
